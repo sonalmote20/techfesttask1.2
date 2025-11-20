@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Void Horizon | Space Odyssey</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500&display=swap" rel="stylesheet">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-purple: #bc13fe;
+            --deep-space: #05050b;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--deep-space);
+            color: white;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            /* Simple star field background */
+            background-image: 
+                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 3px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 2px),
+                radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 3px);
+            background-size: 550px 550px, 350px 350px, 250px 250px;
+            background-position: 0 0, 40px 60px, 130px 270px;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* --- Navbar --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(5, 5, 11, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 243, 255, 0.2);
+            z-index: 100;
+            /* Initial State for Animation hidden handled by JS usually, 
+               but we leave it visible for non-js users, JS will force override on load */
+            visibility: hidden; 
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--neon-blue);
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 2rem;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+        }
+
+        /* --- Buttons --- */
+        .cta-btn {
+            padding: 1rem 2.5rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            background: transparent;
+            color: var(--neon-blue);
+            border: 2px solid var(--neon-blue);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            outline: none;
+        }
+
+        .cta-btn.filled {
+            background: var(--neon-purple);
+            border-color: var(--neon-purple);
+            color: white;
+        }
+
+        /* --- Layout Sections --- */
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem 10%;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* Hero Section */
+        #hero {
+            text-align: center;
+        }
+
+        #hero h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 20px var(--neon-blue);
+        }
+
+        #hero p {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            color: #a0a0a0;
+        }
+
+        /* Content Sections */
+        .content-row {
+            display: flex;
+            align-items: center;
+            gap: 4rem;
+            max-width: 1200px;
+            margin-top: 2rem;
+        }
+
+        .text-block {
+            flex: 1;
+        }
+        
+        .visual-block {
+            flex: 1;
+            height: 300px;
+            background: linear-gradient(45deg, var(--glass), rgba(0, 243, 255, 0.1));
+            border: 1px solid var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden; /* Ensure image doesn't overflow */
+        }
+
+        .visual-block img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain; /* Ensures the whole image is visible */
+        }
+
+
+        h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--neon-purple);
+        }
+
+        p {
+            line-height: 1.6;
+            font-size: 1.1rem;
+            color: #ccc;
+        }
+
+        /* Helper class for JS targeting */
+        .scroll-reveal {
+            opacity: 0; /* Hidden initially */
+        }
+
+        @media (max-width: 768px) {
+            #hero h1 { font-size: 2.5rem; }
+            .content-row { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">VOID HORIZON</div>
+        <div class="nav-links">
+            <a href="#ships">Ships</a>
+            <a href="#factions">Factions</a>
+            <a href="#join">Join</a>
+        </div>
+    </nav>
+
+    <section id="hero">
+        <h1>Conquer the Void</h1>
+        <p>The universe is waiting. Will you lead or will you fall?</p>
+        <button class="cta-btn filled js-hover-btn">Initialize Launch</button>
+    </section>
+
+    <section id="ships">
+        <div class="content-row scroll-reveal">
+            <div class="text-block">
+                <h2>Next-Gen Starships</h2>
+                <p>Customize your vessel with hyper-drives, plasma cannons, and stealth plating. Every choice impacts your survival in the deep dark.</p>
+                <br>
+                <button class="cta-btn js-hover-btn">View Blueprint</button>
+            </div>
+            <div class="visual-block">
+                <img src="unnamed.jpg" alt="Next-Gen Starship">
+            </div>
+        </div>
+    </section>
+
+    <section id="factions">
+        <div class="content-row scroll-reveal" style="flex-direction: row-reverse;">
+            <div class="text-block">
+                <h2>Choose Your Faction</h2>
+                <p>Align with the Terran Republic for order, or join the Crimson Raiders for total anarchy. Your allegiance defines your story.</p>
+                <br>
+                <button class="cta-btn js-hover-btn">See Alliances</button>
+            </div>
+            <div class="visual-block">
+                <img src="sci-fiction.jpg" alt="Faction Emblem">
+            </div>
+        </div>
+    </section>
+
+    <section id="join">
+        <div class="scroll-reveal" style="text-align: center; max-width: 600px;">
+            <h2>Ready for Liftoff?</h2>
+            <p style="margin-bottom: 2rem;">The servers are live. The economy is player-driven. The war has already begun.</p>
+            <button class="cta-btn filled js-hover-btn">Download Client</button>
+        </div>
+    </section>
+
+    <script>
+        // 1. Register ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+
+        // --- Requirement 1: Navbar Slide-In Animation ---
+        // Start hidden (visibility:hidden in CSS) and slide down
+        gsap.to(".navbar", {
+            autoAlpha: 1, // Handles visibility + opacity
+            y: 0,
+            startAt: { y: -100 }, // Start 100px up
+            duration: 1.2,
+            ease: "power4.out",
+            delay: 0.2
+        });
+
+        // --- Requirement 2: Button Hover Pulse (JS Triggered) ---
+        const buttons = document.querySelectorAll('.js-hover-btn');
+
+        buttons.forEach(btn => {
+            // Create a timeline for the hover effect so we can control it
+            // We are not using CSS hover. We are using JS event listeners.
+            
+            btn.addEventListener('mouseenter', () => {
+                gsap.to(btn, {
+                    scale: 1.1,
+                    boxShadow: "0 0 20px rgba(0, 243, 255, 0.6)",
+                    duration: 0.4,
+                    ease: "elastic.out(1, 0.3)" // This gives the "bounce" effect
+                });
+            });
+
+            btn.addEventListener('mouseleave', () => {
+                gsap.to(btn, {
+                    scale: 1,
+                    boxShadow: "none",
+                    duration: 0.3,
+                    ease: "power2.out"
+                });
+            });
+        });
+
+        // --- Requirement 3: Scroll-Triggered Fade-Ins ---
+        // Select all elements with the class 'scroll-reveal'
+        const sections = document.querySelectorAll(".scroll-reveal");
+
+        sections.forEach(section => {
+            gsap.fromTo(section, 
+                { 
+                    y: 100, 
+                    opacity: 0 
+                },
+                {
+                    y: 0,
+                    opacity: 1,
+                    duration: 1.2,
+                    ease: "power3.out",
+                    scrollTrigger: {
+                        trigger: section,
+                        start: "top 80%", // Animation starts when top of element hits 80% of viewport height
+                        toggleActions: "play none none reverse" // Plays on enter, reverses on leave
+                    }
+                }
+            );
+        });
+
+    </script>
+</body>
+</html>
